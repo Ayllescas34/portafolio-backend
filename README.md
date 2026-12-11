@@ -7,7 +7,7 @@ profesional vive en PostgreSQL y se edita desde un panel propio, sin tocar códi
 
 El sitio y el panel están en [portafolio-front](https://github.com/Ayllescas34/portafolio-front).
 
-> **Estado:** publicado en https://d2nzry7t82pbvf.cloudfront.net
+> **Estado:** publicado en https://portafolio-web-jade-ten.vercel.app, en Vercel.
 
 ## Stack
 
@@ -26,7 +26,7 @@ El sitio y el panel están en [portafolio-front](https://github.com/Ayllescas34/
 ├── test/        pruebas de integración
 ├── scripts/     servidor aislado para las pruebas E2E del frontend
 ├── database/    creación del rol y las bases locales (local/ es privado)
-├── deploy/      infraestructura y scripts del servidor
+├── deploy/      infraestructura anterior en AWS (en retiro)
 ├── docs/        manual y documentación técnica
 └── uploads/     archivos subidos desde el panel (fuera de Git)
 ```
@@ -38,8 +38,8 @@ El sitio y el panel están en [portafolio-front](https://github.com/Ayllescas34/
 - [Modelo de datos](docs/modelo-de-datos.md)
 - [API](docs/api.md)
 - [Decisiones técnicas](docs/decisiones-tecnicas.md)
-- [Manual de AWS](docs/MANUAL-AWS.md)
-- [Despliegue en AWS](docs/despliegue.md)
+- [Despliegue en Vercel](docs/despliegue.md)
+- [Manual de AWS](docs/MANUAL-AWS.md) (infraestructura anterior, en retiro)
 - [Mejoras futuras](docs/mejoras-futuras.md)
 
 ## Instalación

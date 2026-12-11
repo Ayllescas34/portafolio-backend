@@ -1,5 +1,8 @@
 # Manual de AWS
 
+> **Infraestructura anterior.** El portafolio ya corre en Vercel: ver [despliegue.md](despliegue.md).
+> Este manual sirve mientras AWS siga encendido, hasta que se apague.
+
 Guía para ver y operar el portafolio desde la consola de AWS, sin escribir código salvo donde se
 indica. Los identificadores reales están en `CREDENCIALES.local.md`, que no se sube a ningún
 repositorio.
