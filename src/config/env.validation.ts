@@ -65,6 +65,10 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   UPLOADS_DIR = 'uploads';
+
+  /** Vercel Blob token. When present, uploads go to Blob instead of UPLOADS_DIR. */
+  @IsString()
+  BLOB_READ_WRITE_TOKEN = '';
 }
 
 // Returns `unknown`: an unparseable value is passed through so validation reports it.
@@ -101,6 +105,7 @@ export function validateEnv(raw: Record<string, unknown>): EnvironmentVariables 
     RATE_LIMIT_ENABLED: toBoolean(raw.RATE_LIMIT_ENABLED, defaults.RATE_LIMIT_ENABLED),
     TRUST_PROXY_HOPS: toInt(raw.TRUST_PROXY_HOPS, defaults.TRUST_PROXY_HOPS),
     UPLOADS_DIR: raw.UPLOADS_DIR ?? defaults.UPLOADS_DIR,
+    BLOB_READ_WRITE_TOKEN: raw.BLOB_READ_WRITE_TOKEN ?? defaults.BLOB_READ_WRITE_TOKEN,
   });
 
   const errors = validateSync(env);

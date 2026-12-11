@@ -162,7 +162,7 @@ Al editar:
 
 - Los campos con `*` son obligatorios y los errores aparecen junto a cada campo.
 - Si sales con cambios sin guardar, el panel te avisa.
-- **Subir** acepta PNG, JPEG o WebP de hasta 2 MB, y PDF de hasta 5 MB para el CV. Cada imagen
+- **Subir** acepta PNG, JPEG o WebP de hasta 2 MB, y PDF de hasta 4 MB para el CV. Cada imagen
   necesita un texto alternativo.
 - Una tecnología o categoría en uso no se puede borrar: primero quítala de donde se usa.
 

@@ -18,7 +18,7 @@ export class MediaController {
   constructor(private readonly media: MediaService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Sube una imagen (PNG/JPEG/WebP, 2 MB) o un PDF (5 MB) al almacenamiento local' })
+  @ApiOperation({ summary: 'Sube una imagen (PNG/JPEG/WebP, 2 MB) o un PDF (4 MB) a Vercel Blob o, en local, a disco' })
   @ApiConsumes('multipart/form-data')
   @ApiQuery({ name: 'kind', enum: ['image', 'document'], required: false })
   @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } } })

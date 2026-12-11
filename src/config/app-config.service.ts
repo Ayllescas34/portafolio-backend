@@ -16,8 +16,12 @@ export class AppConfigService {
     return this.config.get('PORT', { infer: true });
   }
 
+  /**
+   * On Vercel, the Neon integration also sets POSTGRES_PRISMA_URL: the pooled
+   * connection with the parameters Prisma needs behind PgBouncer.
+   */
   get databaseUrl(): string {
-    return this.config.get('DATABASE_URL', { infer: true });
+    return process.env['POSTGRES_PRISMA_URL'] || this.config.get('DATABASE_URL', { infer: true });
   }
 
   get jwtSecret(): string {
@@ -50,6 +54,10 @@ export class AppConfigService {
 
   get trustProxyHops(): number {
     return this.config.get('TRUST_PROXY_HOPS', { infer: true });
+  }
+
+  get blobToken(): string {
+    return this.config.get('BLOB_READ_WRITE_TOKEN', { infer: true });
   }
 
   get uploadsDir(): string {
