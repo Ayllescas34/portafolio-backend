@@ -76,7 +76,7 @@ Mensajes: `GET /api/admin/contact-messages?status=NEW|READ|ARCHIVED`,
 `GET /unread-count`, `GET /:id`, `PATCH /:id { status }`, `DELETE /:id`.
 
 Archivos: `POST /api/admin/media?kind=image|document` (multipart, campo `file`). Imágenes
-PNG/JPEG/WebP hasta 2 MB; PDF hasta 5 MB. Se identifican por su contenido (no por la extensión)
+PNG/JPEG/WebP hasta 2 MB; PDF hasta 4 MB. Se identifican por su contenido (no por la extensión)
 y se guardan como `/uploads/<uuid>.<ext>`.
 
 Las operaciones que tocan varias tablas (crear o editar experiencia o proyecto con sus listas,

@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, OnModuleInit, PayloadTooLargeException } from '@nestjs/common';
+import { put } from '@vercel/blob';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -34,7 +35,8 @@ const SIGNATURES: Signature[] = [
   { ext: 'pdf', mime: 'application/pdf', kind: 'document', matches: (b) => b.toString('ascii', 0, 5) === '%PDF-' },
 ];
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+// Vercel Functions accept request bodies up to 4.5 MB: the limit stays below it.
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 export interface StoredMedia {
@@ -48,7 +50,8 @@ export class MediaService implements OnModuleInit {
   constructor(private readonly config: AppConfigService) {}
 
   async onModuleInit(): Promise<void> {
-    await mkdir(this.config.uploadsDir, { recursive: true });
+    // With Vercel Blob nothing is written to disk, which is read-only on Vercel.
+    if (!this.config.blobToken) await mkdir(this.config.uploadsDir, { recursive: true });
   }
 
   detect(buffer: Buffer): Signature | undefined {
@@ -67,6 +70,16 @@ export class MediaService implements OnModuleInit {
       throw new PayloadTooLargeException('La imagen supera el máximo de 2 MB');
     }
     const name = `${randomUUID()}.${signature.ext}`;
+    const token = this.config.blobToken;
+    if (token) {
+      const blob = await put(`portafolio/${name}`, buffer, {
+        access: 'public',
+        contentType: signature.mime,
+        addRandomSuffix: false,
+        token,
+      });
+      return { url: blob.url, mimeType: signature.mime, size: buffer.length };
+    }
     await writeFile(join(this.config.uploadsDir, name), buffer, { flag: 'wx' });
     return { url: `/uploads/${name}`, mimeType: signature.mime, size: buffer.length };
   }

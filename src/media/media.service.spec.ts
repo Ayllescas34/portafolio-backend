@@ -6,6 +6,10 @@ import { AppConfigService } from '../config/app-config.service';
 import { UPLOAD_PATH_PATTERN } from '../common/validators/url.validators';
 import { MediaService } from './media.service';
 
+jest.mock('@vercel/blob', () => ({
+  put: jest.fn((path: string) => Promise.resolve({ url: `https://store.public.blob.vercel-storage.com/${path}` })),
+}));
+
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
 const PDF = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(16)]);
 const SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
@@ -44,5 +48,12 @@ describe('MediaService', () => {
 
   it('requires a file', async () => {
     await expect(service.store(undefined, 'image')).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('uses Vercel Blob instead of the disk when a token is configured', async () => {
+    const blob = new MediaService({ uploadsDir: dir, blobToken: 'token' } as AppConfigService);
+    const stored = await blob.store(PNG, 'image');
+    expect(stored.url).toMatch(/^https:\/\/store\.public\.blob\.vercel-storage\.com\/portafolio\/[0-9a-f-]{36}\.png$/);
+    expect(await readdir(dir)).toHaveLength(0);
   });
 });
