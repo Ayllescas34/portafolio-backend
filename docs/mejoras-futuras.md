@@ -13,10 +13,10 @@
 
 La arquitectura actual está en [despliegue.md](despliegue.md). Quedan pendientes:
 
-1. Dominio propio, con HTTPS también entre CloudFront y el servidor.
-2. Monitoreo de disponibilidad y alertas.
-3. Envío real de notificaciones de contacto (correo transaccional), con consentimiento.
-4. Base de datos gestionada y archivos en S3, si el tráfico o el valor de los datos lo justifican.
+1. Dominio propio, con el portafolio en un subdominio.
+2. Apagar la infraestructura anterior en AWS y quitar `deploy/`.
+3. Monitoreo de disponibilidad y alertas.
+4. Envío real de notificaciones de contacto (correo transaccional), con consentimiento.
 5. Rate limiting con almacenamiento compartido si hay varias instancias.
 
 ## Producto

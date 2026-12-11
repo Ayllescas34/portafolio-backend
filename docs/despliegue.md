@@ -1,75 +1,71 @@
-# Despliegue en AWS
+# Despliegue en Vercel
 
-El portafolio se publica en un solo servidor para mantener un costo bajo. La plantilla
-[`deploy/infra.yml`](../deploy/infra.yml) define toda la infraestructura.
+El portafolio corre en dos proyectos de Vercel, ambos conectados a GitHub: cada fusión a `main` se
+publica sola y cada pull request recibe una vista previa.
 
 ```
-Visitante ── HTTPS ──> CloudFront ─┬─ sitio ─────────> S3 (privado)
-                                   └─ /api, /uploads ─> EC2: nginx > NestJS > PostgreSQL
-                                                         └─ copia diaria ─> S3 (privado)
+Visitante ── HTTPS ──> portafolio-web (Vercel) ─┬─ sitio Angular
+                                               └─ /api ──> portafolio-api (Vercel Functions, NestJS)
+                                                             ├─ Neon: PostgreSQL 18
+                                                             └─ Vercel Blob: imágenes y CV
 ```
 
-| Pieza | Decisión |
+| Pieza | Servicio |
 |---|---|
-| Servidor | EC2 `t4g.micro` con Ubuntu 24.04, 20 GB y CPU en modo `standard` para evitar cargos por uso sostenido |
-| Base de datos | PostgreSQL 18 en el mismo servidor |
-| Acceso | Systems Manager, sin SSH; el puerto 80 solo acepta tráfico de CloudFront |
-| Secretos | Se generan en el servidor, en `/etc/portafolio`, y no salen de ahí |
-| Copias | Base y archivos subidos a S3 cada día, con vencimiento a los 30 días |
-| Seguridad del sitio | CSP sin scripts en línea, HSTS y buckets privados |
+| Sitio | Proyecto `portafolio-web` |
+| API | Proyecto `portafolio-api`, una Vercel Function con NestJS |
+| Base de datos | Neon `portafolio-db`, integración de Vercel, región Washington D.C. |
+| Archivos subidos | Vercel Blob `portafolio-media`, público |
 
-## Limitación conocida
+## Decisiones
 
-Sin dominio propio, el tramo entre CloudFront y el servidor usa HTTP. Al agregar un dominio hay que
-instalar un certificado en el servidor y cambiar el origen `api` a HTTPS.
+- **Mismo dominio para sitio y API.** El sitio reenvía `/api` a la API, así la cookie de sesión
+  sigue siendo `SameSite=Strict`. La IP real del visitante llega a la API, por eso el límite de
+  intentos funciona por visitante.
+- **Prisma usa `POSTGRES_PRISMA_URL`**, la conexión con pooler que la integración de Neon define.
+- **Las vistas previas usan una rama propia de Neon**: un PR nunca toca la base de producción.
+- **El CV pesa como máximo 4 MB**, porque Vercel acepta peticiones de hasta 4.5 MB.
+- **Las migraciones no corren en el build**, para que las vistas previas no cambien producción.
 
-## Crear la infraestructura
+## Variables
 
-```bash
-aws cloudformation deploy --stack-name portafolio --template-file deploy/infra.yml --capabilities CAPABILITY_IAM --parameter-overrides ImageId=<ami> VpcId=<vpc> SubnetId=<subnet> CloudFrontPrefixListId=<pl>
-```
+La integración de Neon define `DATABASE_URL`, `POSTGRES_PRISMA_URL` y `DATABASE_URL_UNPOOLED`; la de
+Blob, `BLOB_READ_WRITE_TOKEN`. Las propias de la API son `JWT_SECRET`, `JWT_EXPIRES_IN`,
+`COOKIE_SECURE`, `SWAGGER_ENABLED`, `RATE_LIMIT_ENABLED`, `TRUST_PROXY_HOPS`, `UPLOADS_DIR` y
+`CORS_ORIGINS`. Los secretos están marcados como *Sensitive*: no se pueden leer desde el panel ni la
+CLI.
 
-Los valores de salida se consultan con:
-
-```bash
-aws cloudformation describe-stacks --stack-name portafolio --query "Stacks[0].Outputs"
-```
-
-## Preparar el servidor
-
-En una sesión de Systems Manager:
-
-```bash
-git clone https://github.com/Ayllescas34/portafolio-backend.git /tmp/portafolio-deploy
-```
-
-```bash
-SITE_ORIGIN=https://xxxx.cloudfront.net BACKUP_BUCKET=<bucket> bash /tmp/portafolio-deploy/deploy/server-setup.sh
-```
-
-## Contenido inicial
-
-El contenido se carga una sola vez, al crear el servidor. Después se administra desde el panel:
-volver a ejecutar `db:seed` en producción reemplaza lo editado en perfil, experiencia, educación,
-habilidades y proyectos.
+No hay que definir `NODE_ENV`: Vercel la fija en ejecución, y definirla en el build omitiría las
+dependencias de desarrollo que necesita la compilación.
 
 ## Publicar cambios
 
-- **API:** `sudo bash /opt/portafolio/api/deploy/update.sh`, en el servidor.
-- **Sitio:** `SITE_BUCKET=<bucket> DISTRIBUTION_ID=<id> bash deploy/publish.sh`, en `portafolio-front`.
+1. Trabaja en una rama y abre un pull request.
+2. Revisa la vista previa que Vercel comenta en el PR y espera el CI en verde.
+3. Fusiona: Vercel publica `main` en producción.
 
-## Restaurar una copia
+## Migraciones
+
+Si un cambio agrega una migración de Prisma, aplícala antes de fusionarlo, con la conexión directa
+de Neon:
 
 ```bash
-aws s3 cp s3://<bucket>/db/<fecha>.dump /tmp/portafolio.dump
+DATABASE_URL="<conexión directa de Neon>" npx prisma migrate deploy
 ```
+
+La conexión directa se obtiene con `npx neonctl connection-string --project-id <id>`. No la pegues
+en chats ni la guardes en archivos versionados.
+
+## Copias de seguridad
+
+Neon conserva el historial de la base para restaurarla a un momento anterior: en el plan Free,
+6 horas. Para una copia propia:
 
 ```bash
-sudo -u postgres pg_restore --clean --if-exists --no-owner --role=portafolio --dbname=portafolio /tmp/portafolio.dump
+pg_dump --format=custom --no-owner --dbname="<conexión directa de Neon>" --file=portafolio.dump
 ```
 
-## Antes de que venza el plan gratuito
+## Volver a una versión anterior
 
-La cuenta se cierra el 17 de abril de 2027 o al agotar los créditos, lo que ocurra primero. Para
-mantener el sitio hay que pasar al plan de pago antes de esa fecha. Si no se va a continuar, hay que
-descargar una copia de la base y de los archivos.
+En el proyecto de Vercel, entra a **Deployments**, elige un despliegue anterior y pulsa
+**Instant Rollback**.
