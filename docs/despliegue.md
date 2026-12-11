@@ -17,6 +17,20 @@ Visitante ── HTTPS ──> portafolio-web (Vercel) ─┬─ sitio Angular
 | Base de datos | Neon `portafolio-db`, integración de Vercel, región Washington D.C. |
 | Archivos subidos | Vercel Blob `portafolio-media`, público |
 
+## Dominio
+
+`alejandroflores.dev` está registrado en Cloudflare, que también administra su DNS.
+
+| Dirección | Comportamiento |
+|---|---|
+| `portafolio.alejandroflores.dev` | El portafolio |
+| `alejandroflores.dev` | Redirección temporal (307) al portafolio, libre para otro uso |
+| `portafolio-web-jade-ten.vercel.app` | Redirección permanente (308) al portafolio |
+
+En Cloudflare hay dos registros CNAME, `portafolio` y `@`, hacia el destino que indica Vercel, en
+modo **DNS only**: el proxy de Cloudflare interfiere con los certificados de Vercel. Vercel emite y
+renueva el HTTPS.
+
 ## Decisiones
 
 - **Mismo dominio para sitio y API.** El sitio reenvía `/api` a la API, así la cookie de sesión

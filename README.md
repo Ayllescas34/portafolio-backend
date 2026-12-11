@@ -7,7 +7,7 @@ profesional vive en PostgreSQL y se edita desde un panel propio, sin tocar códi
 
 El sitio y el panel están en [portafolio-front](https://github.com/Ayllescas34/portafolio-front).
 
-> **Estado:** publicado en https://portafolio-web-jade-ten.vercel.app, en Vercel.
+> **Estado:** publicado en https://portafolio.alejandroflores.dev, en Vercel.
 
 ## Stack
 
